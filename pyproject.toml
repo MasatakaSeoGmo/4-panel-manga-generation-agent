@@ -1,0 +1,17 @@
+[project]
+name = "four-panel-manga-generation-agent"
+version = "0.1.0"
+description = "Generate 4-panel manga plots and images from input text using Gemini and nanobanana."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "requests",
+    "pillow",
+    "google-genai",
+]
+
+[project.scripts]
+manga-gen = "src.main:main"
+
+[tool.uv]
+dev-dependencies = []

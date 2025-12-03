@@ -1,0 +1,203 @@
+Gemini API key を使う場合、
+
+* 「nanobananapro」＝ **Gemini 3 Pro Image Preview** → モデル ID: `gemini-3-pro-image-preview`（Nano Banana Pro）([Google AI for Developers][1])
+* 「gemini2.5pro」＝ **Gemini 2.5 Pro** → モデル ID: `gemini-2.5-pro`([Google AI for Developers][2])
+
+です。以下では **Python** と **Node.js（JavaScript）** のサンプルを出します。
+
+## 事前準備（共通）
+
+1. Google AI Studio で API キーを発行（`GEMINI_API_KEY`）([Google AI for Developers][3])
+2. 環境変数を設定（例: macOS / Linux, Bash）
+
+```bash
+export GEMINI_API_KEY="YOUR_API_KEY"
+```
+
+3. SDK インストール（新しい Google GenAI SDK を利用）([Google AI for Developers][4])
+
+* Python:
+
+```bash
+pip install -U google-genai
+```
+
+* Node.js:
+
+```bash
+npm install @google/genai
+```
+
+---
+
+# Python サンプル
+
+1. Gemini 2.5 Pro（テキスト / マルチモーダル）
+
+```python
+from google import genai
+from google.genai import types
+
+# GEMINI_API_KEY は環境変数から自動取得される
+client = genai.Client()
+
+def use_gemini_25_pro():
+    prompt = "次の1週間のタスク整理を手伝ってください。表形式で提案してください。"
+    response = client.models.generate_content(
+        model="gemini-2.5-pro",  # gemini2.5pro
+        contents=prompt,
+    )
+    print(response.text)
+
+if __name__ == "__main__":
+    use_gemini_25_pro()
+```
+
+`gemini-2.5-pro` はテキスト・画像・音声・動画・PDF入力に対応した高性能推論モデルです。([Google AI for Developers][2])
+
+2. Nano Banana Pro（Gemini 3 Pro Image Preview）で画像生成
+
+```python
+from google import genai
+from google.genai import types
+from PIL import Image
+
+# GEMINI_API_KEY は環境変数から自動取得
+client = genai.Client()
+
+def use_nanobanana_pro():
+    prompt = (
+        "生成AIをテーマにした、未来的なオフィスのイラストを作ってください。"
+        "青と白を基調に、シンプルでクリーンな雰囲気で。"
+    )
+
+    response = client.models.generate_content(
+        model="gemini-3-pro-image-preview",  # Nano Banana Pro
+        contents=[prompt],
+        config=types.GenerateContentConfig(
+            response_modalities=["TEXT", "IMAGE"],
+            image_config=types.ImageConfig(
+                aspect_ratio="16:9",
+                image_size="2K",  # 1K/2K/4K が指定可能
+            ),
+        ),
+    )
+
+    for part in response.parts:
+        if part.text is not None:
+            print("説明テキスト:", part.text)
+        elif part.inline_data is not None:
+            image = part.as_image()
+            image.save("nanobanana_pro_sample.png")
+            print("画像を書き出しました: nanobanana_pro_sample.png")
+
+if __name__ == "__main__":
+    use_nanobanana_pro()
+```
+
+`gemini-3-pro-image-preview` が Nano Banana Pro（高品質画像向け）、
+`gemini-2.5-flash-image` が Nano Banana（高速画像生成）です。([Google AI for Developers][1])
+
+# Node.js（JavaScript）サンプル
+
+1. Gemini 2.5 Pro（テキスト）
+
+```js
+import { GoogleGenAI } from "@google/genai";
+
+// GEMINI_API_KEY は環境変数から自動取得される
+const ai = new GoogleGenAI({});
+
+async function useGemini25Pro() {
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-pro", // gemini2.5pro
+    contents: "LLM を活用した社内ナレッジ活用アイデアを3つ提案してください。",
+  });
+
+  console.log(response.text);
+}
+
+useGemini25Pro();
+```
+
+2. Nano Banana Pro（画像生成）
+
+```js
+import { GoogleGenAI } from "@google/genai";
+import * as fs from "node:fs";
+
+const ai = new GoogleGenAI({});
+
+async function useNanoBananaPro() {
+  const prompt =
+    "夜の東京の街並みを背景にした、スタイリッシュなAIキャラクターのイラスト。" +
+    "ネオン風の光と、紫と青のグラデーションを使ってください。";
+
+  const response = await ai.models.generateContent({
+    model: "gemini-3-pro-image-preview", // Nano Banana Pro
+    contents: prompt,
+    config: {
+      responseModalities: ["TEXT", "IMAGE"],
+      imageConfig: {
+        aspectRatio: "16:9",
+        imageSize: "2K",
+      },
+    },
+  });
+
+  // 返ってきた画像データを保存
+  for (const part of response.parts ?? response.candidates[0].content.parts) {
+    if (part.text) {
+      console.log("説明テキスト:", part.text);
+    } else if (part.inlineData) {
+      const imageData = part.inlineData.data;
+      const buffer = Buffer.from(imageData, "base64");
+      fs.writeFileSync("nanobanana_pro_sample.png", buffer);
+      console.log("画像を書き出しました: nanobanana_pro_sample.png");
+    }
+  }
+}
+
+useNanoBananaPro();
+```
+
+## 公式リファレンス URL（今回参照したもの）
+
+* Gemini API 全体概要
+
+  * Gemini API Overview:
+
+    * [https://ai.google.dev/gemini-api/docs](https://ai.google.dev/gemini-api/docs) ([Google AI for Developers][3])
+* API キー関連
+
+  * API キーの取得と環境変数設定:
+
+    * [https://ai.google.dev/gemini-api/docs/api-key?hl=ja](https://ai.google.dev/gemini-api/docs/api-key?hl=ja) ([Google AI for Developers][5])
+* SDK / クイックスタート
+
+  * クイックスタート（Python / JavaScript など共通）:
+
+    * [https://ai.google.dev/gemini-api/docs/quickstart?hl=ja](https://ai.google.dev/gemini-api/docs/quickstart?hl=ja) ([Google AI for Developers][4])
+  * GenAI SDK への移行ガイド（新 SDK の説明）:
+
+    * [https://ai.google.dev/gemini-api/docs/migrate?hl=ja](https://ai.google.dev/gemini-api/docs/migrate?hl=ja) ([Google AI for Developers][6])
+* モデル情報
+
+  * Gemini モデル一覧（`gemini-2.5-pro` などのモデル ID 一覧）:
+
+    * [https://ai.google.dev/gemini-api/docs/models?hl=ja](https://ai.google.dev/gemini-api/docs/models?hl=ja) ([Google AI for Developers][2])
+* Nano Banana / Nano Banana Pro（画像生成）
+
+  * 「Gemini（別名 Nano Banana、Nano Banana Pro）による画像生成」:
+
+    * [https://ai.google.dev/gemini-api/docs/image-generation?hl=ja](https://ai.google.dev/gemini-api/docs/image-generation?hl=ja) ([Google AI for Developers][1])
+
+このあたりをベースにすれば、GEMINI_API_KEY だけ差し替えてすぐ動かせます。
+もし特定フレームワーク（FastAPI, Next.js など）向けの組み込み例が必要であれば、その前提でサンプルも出せます。
+
+[1]: https://ai.google.dev/gemini-api/docs/image-generation?hl=ja "Gemini（別名 Nano Banana、Nano Banana Pro）による画像生成  |  Gemini API  |  Google AI for Developers"
+[2]: https://ai.google.dev/gemini-api/docs/models "Gemini models  |  Gemini API  |  Google AI for Developers"
+[3]: https://ai.google.dev/gemini-api/docs?hl=ja&utm_source=chatgpt.com "Gemini API - Google AI for Developers"
+[4]: https://ai.google.dev/gemini-api/docs/get-started/tutorial?authuser=0&hl=ja&lang=web "Gemini API のクイックスタート  |  Google AI for Developers"
+[5]: https://ai.google.dev/gemini-api/docs/api-key?hl=ja&utm_source=chatgpt.com "Gemini API キーを使用する - Google AI for Developers"
+[6]: https://ai.google.dev/gemini-api/docs/migrate?hl=ja&utm_source=chatgpt.com "Google GenAI SDK に移行する | Gemini API | Google AI for ..."

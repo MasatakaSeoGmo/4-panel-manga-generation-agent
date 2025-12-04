@@ -65,13 +65,17 @@ class MangaImageClient:
     def _generate_strip(self, plot: Plot, run_id: str, output_dir: Path) -> Path:
         """Generate a single image that contains all 4 panels."""
         prompt = self._build_strip_prompt(plot)
+        aspect = (
+            self.settings.gemini_image_aspect_ratio_single
+            or self.settings.gemini_image_aspect_ratio
+        )
         response = self.client.models.generate_content(
             model=self.settings.gemini_image_model,
             contents=[prompt],
             config=types.GenerateContentConfig(
                 response_modalities=["IMAGE"],
                 image_config=types.ImageConfig(
-                    aspect_ratio=self.settings.gemini_image_aspect_ratio,
+                    aspect_ratio=aspect,
                     image_size=self.settings.gemini_image_size,
                 ),
             ),
@@ -88,8 +92,11 @@ class MangaImageClient:
     @staticmethod
     def _build_strip_prompt(plot: Plot) -> str:
         lines = [
-            "Create one single image laid out as a vertical 4-panel manga strip (top to bottom).",
-            "Each panel should be clearly separated with gutters.",
+            "Create one single image laid out strictly as a vertical 4-panel manga strip (top to bottom).",
+            "Use a tall canvas with four clearly separated panels in one column, with gutters/margins between them.",
+            "Leave natural side margins so it looks like a real 4-koma page; avoid edge-to-edge panels.",
+            "Do not place panels side-by-side; avoid horizontal or grid layouts.",
+            "Ensure readability of each panel in Japanese text space.",
             "Use the following panel descriptions:",
         ]
         for idx, panel in enumerate(plot.panels, start=1):

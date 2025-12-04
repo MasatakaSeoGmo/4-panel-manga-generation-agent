@@ -8,6 +8,7 @@ dependencies = [
     "requests",
     "pillow",
     "google-genai",
+    "pytest",
 ]
 
 [project.scripts]

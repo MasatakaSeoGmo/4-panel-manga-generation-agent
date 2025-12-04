@@ -20,6 +20,7 @@ class Settings:
     )
     gemini_image_aspect_ratio: str = os.getenv("GEMINI_IMAGE_ASPECT_RATIO", "16:9")
     gemini_image_size: str = os.getenv("GEMINI_IMAGE_SIZE", "2K")
+    gemini_image_layout: str = os.getenv("GEMINI_IMAGE_LAYOUT", "multi")  # multi|single
     outputs_dir: Path = Path(os.getenv("OUTPUTS_DIR", "outputs"))
     dry_run: bool = _as_bool(os.getenv("DRY_RUN"), default=False)
     request_timeout: int = int(os.getenv("REQUEST_TIMEOUT_SEC", "60"))

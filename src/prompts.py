@@ -12,13 +12,13 @@ PLOT_PROMPT = dedent(
     - Keep it family-friendly and safe.
 
     Return JSON with the structure:
-    {
+    {{
       "notes": "overall tone or style",
       "panels": [
-        {"title": "Intro", "beat": "what happens", "visual": "visual guidance"},
+        {{"title": "Intro", "beat": "what happens", "visual": "visual guidance"}},
         ...
       ]
-    }
+    }}
 
     Source text:
     \"\"\"{source_text}\"\"\"

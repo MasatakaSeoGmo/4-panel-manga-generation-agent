@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 from typing import Any, Dict, List
 
 from google import genai
@@ -36,7 +37,6 @@ class PlotLLMClient:
         response = self.client.models.generate_content(
             model=self.settings.gemini_model,
             contents=prompt,
-            request_options={"timeout": self.settings.request_timeout},
         )
         return response
 
@@ -53,8 +53,9 @@ class PlotLLMClient:
             raise RuntimeError("Gemini response contained no text to parse.")
 
         logger.debug("Gemini raw text: %s", text)
+        clean_text = self._extract_json_text(text)
         try:
-            data = json.loads(text)
+            data = json.loads(clean_text)
         except json.JSONDecodeError as exc:
             raise RuntimeError("Gemini response was not valid JSON.") from exc
 
@@ -102,3 +103,20 @@ class PlotLLMClient:
             ),
         ]
         return Plot(source_text=source_text, panels=panels, notes="Sample dry-run plot.")
+
+    @staticmethod
+    def _extract_json_text(text: str) -> str:
+        """Pull JSON from raw model text, stripping code fences or prose."""
+        stripped = text.strip()
+        if stripped.startswith("```"):
+            stripped = "\n".join(
+                line
+                for line in stripped.splitlines()
+                if not line.strip().startswith("```")
+            ).strip()
+        if stripped.startswith("{") and stripped.endswith("}"):
+            return stripped
+        match = re.search(r"\{.*\}", stripped, flags=re.S)
+        if match:
+            return match.group(0).strip()
+        return stripped

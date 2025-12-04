@@ -19,6 +19,7 @@ Set environment variables (or use dry-run):
 - `GEMINI_IMAGE_MODEL` — optional, default `gemini-3-pro-image-preview` (Nano Banana Pro).
 - `GEMINI_IMAGE_ASPECT_RATIO` — optional, default `16:9`.
 - `GEMINI_IMAGE_SIZE` — optional, default `2K` (1K/2K/4K supported per docs).
+- `GEMINI_IMAGE_LAYOUT` — `multi` (default, 4 separate images) or `single` (one strip).
 - `DRY_RUN=true` — to skip external calls and create sample output.
 
 ## Run

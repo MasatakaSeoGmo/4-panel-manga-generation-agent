@@ -1,4 +1,3 @@
-import base64
 import logging
 from pathlib import Path
 from typing import List
@@ -29,16 +28,19 @@ class MangaImageClient:
             logger.info("Dry-run enabled; creating placeholder images.")
             return self._create_placeholders(plot.panels, run_id, output_dir)
 
+        if self.settings.gemini_image_layout == "single":
+            image_path = self._generate_strip(plot, run_id, output_dir)
+            return [image_path]
+
         image_paths: List[Path] = []
         for idx, panel in enumerate(plot.panels, start=1):
             logger.debug("Requesting image for panel %d: %s", idx, panel.title)
-            image_bytes = self._call_gemini_image(panel)
             image_path = output_dir / f"{run_id}_panel_{idx}.png"
-            image_path.write_bytes(image_bytes)
+            self._call_gemini_image(panel, image_path)
             image_paths.append(image_path)
         return image_paths
 
-    def _call_gemini_image(self, panel: Panel) -> bytes:
+    def _call_gemini_image(self, panel: Panel, image_path: Path) -> Path:
         response = self.client.models.generate_content(
             model=self.settings.gemini_image_model,
             contents=[panel.visual or panel.beat],
@@ -49,14 +51,52 @@ class MangaImageClient:
                     image_size=self.settings.gemini_image_size,
                 ),
             ),
-            request_options={"timeout": self.settings.request_timeout},
         )
 
         for part in response.parts or []:
-            if getattr(part, "inline_data", None) and part.inline_data.data:
-                return base64.b64decode(part.inline_data.data)
+            inline = getattr(part, "inline_data", None)
+            if inline and inline.data:
+                image = part.as_image()
+                image.save(image_path)
+                return image_path
 
         raise RuntimeError("Gemini image response contained no inline image data.")
+
+    def _generate_strip(self, plot: Plot, run_id: str, output_dir: Path) -> Path:
+        """Generate a single image that contains all 4 panels."""
+        prompt = self._build_strip_prompt(plot)
+        response = self.client.models.generate_content(
+            model=self.settings.gemini_image_model,
+            contents=[prompt],
+            config=types.GenerateContentConfig(
+                response_modalities=["IMAGE"],
+                image_config=types.ImageConfig(
+                    aspect_ratio=self.settings.gemini_image_aspect_ratio,
+                    image_size=self.settings.gemini_image_size,
+                ),
+            ),
+        )
+        for part in response.parts or []:
+            inline = getattr(part, "inline_data", None)
+            if inline and inline.data:
+                image = part.as_image()
+                image_path = output_dir / f"{run_id}_strip.png"
+                image.save(image_path)
+                return image_path
+        raise RuntimeError("Gemini image response contained no inline image data.")
+
+    @staticmethod
+    def _build_strip_prompt(plot: Plot) -> str:
+        lines = [
+            "Create one single image laid out as a vertical 4-panel manga strip (top to bottom).",
+            "Each panel should be clearly separated with gutters.",
+            "Use the following panel descriptions:",
+        ]
+        for idx, panel in enumerate(plot.panels, start=1):
+            lines.append(
+                f"Panel {idx}: title={panel.title}; beat={panel.beat}; visual={panel.visual}"
+            )
+        return "\n".join(lines)
 
     def _create_placeholders(
         self, panels: List[Panel], run_id: str, output_dir: Path

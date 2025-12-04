@@ -15,6 +15,7 @@ class Settings:
 
     gemini_api_key: str | None = os.getenv("GEMINI_API_KEY")
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-pro")
+    gemini_language: str = os.getenv("GEMINI_LANGUAGE", "ja")
     gemini_image_model: str = os.getenv(
         "GEMINI_IMAGE_MODEL", "gemini-3-pro-image-preview"
     )

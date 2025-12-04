@@ -3,24 +3,26 @@ from textwrap import dedent
 
 PLOT_PROMPT = dedent(
     """
-    You are a 4-panel manga story architect. Create a concise plot in the Kishotenketsu pattern
-    (intro, development, twist, conclusion) following these best practices:
-    - Keep one clear message and avoid parallel subplots.
-    - Make characters and roles explicit (e.g., "researcher", "assistant", "robot").
-    - Ensure a visible action or contrast in each panel; highlight the "turn" in panel 3.
-    - Use visual hooks to help the image model (emotion, camera angle, props).
-    - Keep it family-friendly and safe.
+    あなたは4コマ漫画のストーリー設計者です。起承転結の4コマ構成で、以下を守ってプロットを作成してください。
+    - メッセージは1つに絞る。並行するサブプロットを入れない。
+    - 登場人物の役割を明確にする（例: 研究者、助手、ロボット など）。
+    - 各コマで視覚的な動きや対比が分かるようにする。特に3コマ目で転換を強調。
+    - 画像生成のための視覚フック（感情、カメラアングル、小道具）を具体的に入れる。
+    - ファミリー向けで安全な内容にする。
+    - **すべて日本語で出力すること（タイトル/beat/visual/notesも日本語）。**
 
-    Return JSON with the structure:
+    次のJSON形式で返してください:
     {{
-      "notes": "overall tone or style",
+      "notes": "全体のトーンやスタイルの指示（日本語）",
       "panels": [
-        {{"title": "Intro", "beat": "what happens", "visual": "visual guidance"}},
+        {{"title": "導入", "beat": "何が起こるか（日本語）", "visual": "視覚的ガイダンス（日本語）"}},
         ...
       ]
     }}
 
-    Source text:
+    参考テキスト:
     \"\"\"{source_text}\"\"\"
+
+    出力言語: {language}
     """
 ).strip()

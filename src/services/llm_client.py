@@ -28,7 +28,9 @@ class PlotLLMClient:
             logger.info("Dry-run enabled; returning a sample plot.")
             return self._sample_plot(source_text)
 
-        prompt = PLOT_PROMPT.format(source_text=source_text)
+        prompt = PLOT_PROMPT.format(
+            source_text=source_text, language=self.settings.gemini_language
+        )
         logger.debug("Sending prompt to Gemini model=%s", self.settings.gemini_model)
         data = self._call_gemini(prompt)
         return self._parse_plot(data, source_text)
@@ -82,27 +84,29 @@ class PlotLLMClient:
     def _sample_plot(source_text: str) -> Plot:
         panels = [
             Panel(
-                title="Intro",
-                beat="A character confronts the main problem from the source text.",
-                visual="Close-up, concerned face with the setting visible.",
+                title="導入",
+                beat="登場人物が問題に直面する。",
+                visual="表情アップ。背景に状況がわかる小道具。",
             ),
             Panel(
-                title="Build",
-                beat="They try a straightforward approach that almost works.",
-                visual="Medium shot, simple action with a small obstacle shown.",
+                title="展開",
+                beat="素直な解決策を試すが課題が残る。",
+                visual="中距離のカットで行動と障害を見せる。",
             ),
             Panel(
-                title="Twist",
-                beat="An unexpected angle changes the situation.",
-                visual="Dynamic angle, reaction shots, emphasize contrast.",
+                title="転換",
+                beat="意外な視点で状況が一変する。",
+                visual="動きのあるアングルとリアクション。",
             ),
             Panel(
-                title="Conclusion",
-                beat="Resolution with a light punchline or takeaway.",
-                visual="Wide shot with relaxed expressions and a clear result.",
+                title="結末",
+                beat="教訓やオチを示し、落ち着く。",
+                visual="引きの構図で結果が伝わる安心した表情。",
             ),
         ]
-        return Plot(source_text=source_text, panels=panels, notes="Sample dry-run plot.")
+        return Plot(
+            source_text=source_text, panels=panels, notes="サンプル（ドライラン）プロット"
+        )
 
     @staticmethod
     def _extract_json_text(text: str) -> str:

@@ -16,6 +16,7 @@ pip install -r requirements.txt
 Set environment variables (or use dry-run):
 - `GEMINI_API_KEY` — for plot generation.
 - `GEMINI_MODEL` — optional, default `gemini-2.5-pro`.
+- `GEMINI_LANGUAGE` — optional, default `ja` (plot text/titles/visuals in Japanese).
 - `GEMINI_IMAGE_MODEL` — optional, default `gemini-3-pro-image-preview` (Nano Banana Pro).
 - `GEMINI_IMAGE_ASPECT_RATIO` — optional, default `16:9`.
 - `GEMINI_IMAGE_SIZE` — optional, default `2K` (1K/2K/4K supported per docs).
